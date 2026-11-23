@@ -1,0 +1,7 @@
+# Arquivos temporários do Python
+__pycache__/
+*.pyc
+
+# Gerados durante o uso do sistema
+Hortalicas - em uso.xlsx
+modelos/
