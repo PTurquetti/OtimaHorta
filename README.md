@@ -16,8 +16,8 @@ Este repositório acompanha o Trabalho de Conclusão de Curso *Sistema de Apoio 
   - **Hortaliças**: desempenho de cada hortaliça ao longo do ano;
   - **Mapa do canteiro**: estado de cada subárea em um mês escolhido;
   - **Matriz de cultivo**: sequência de cultivos de cada subárea no ano;
-  - **Entradas**: parâmetros usados na geração do modelo.
-- Salvamento dos modelos gerados e comparação lado a lado de dois a quatro modelos.
+  - **Entradas**: parâmetros usados na geração do cronograma.
+- Salvamento dos cronogramas gerados e comparação lado a lado de dois a quatro cronogramas.
 - Consulta, edição e cadastro de hortaliças na base de dados, com opção de restaurar os dados originais.
 
 ## Requisitos
@@ -60,7 +60,7 @@ Arquivos criados durante o uso:
 | Arquivo | Descrição |
 |---|---|
 | `Hortalicas - em uso.xlsx` | Cópia da base de dados usada pelo sistema, que recebe as edições e as hortaliças cadastradas pelo usuário. É criada automaticamente na primeira execução e pode ser restaurada a partir do *backup* |
-| `modelos/` | Um arquivo `.json` por modelo gerado, com as entradas, os indicadores e o plano de cultivo |
+| `modelos/` | Um arquivo `.json` por cronograma gerado, com as entradas, os indicadores e o plano de cultivo |
 
 ## Base de dados
 

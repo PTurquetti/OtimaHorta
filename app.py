@@ -267,7 +267,7 @@ table.th tr.th-total td { background: var(--areia); border-top: 2px solid #d8cfb
 .st-key-botao_usar_demanda button:hover { background: var(--verde-claro); color: var(--verde); border-color: var(--verde); }
 /* comparação de modelos */
 .st-key-botao_comparar { margin-top: 1.2rem; }
-/* mesmo visual do botão GERAR MODELO */
+/* mesmo visual do botão GERAR CRONOGRAMA */
 .st-key-botao_comparar button { background: var(--verde); color: #fff; border: none; border-radius: 999px;
                                 font-weight: 800; letter-spacing: 0.08em; padding: 0.75rem 1rem;
                                 box-shadow: 0 4px 14px rgba(61, 107, 69, .25); }
@@ -725,7 +725,7 @@ def barra_variaveis() -> dict:
         c1, c2 = st.columns(2)
         tempo_min = c1.number_input("Tempo (min)", 0.5, 30.0, 1.0, 0.5, format="%.1f")
         tempo_limite = int(round(tempo_min * 60))   # o solver recebe segundos
-        gap_pct = c2.number_input("Gap (%)", 0.1, 50.0, 1.0, 0.5, format="%.1f",
+        gap_pct = c2.number_input("Gap (%)", 0.0, 50.0, 1.0, 0.5, format="%.1f",
                                   help="Distância máxima aceita entre a solução encontrada e a ótima. "
                                        "Valores maiores deixam a otimização mais rápida.")
         tolerancia = gap_pct / 100   # o solver recebe a fração (1% -> 0.01)
@@ -743,7 +743,7 @@ CORES = ["#a8c5a0", "#e8b38a", "#c9b6e4", "#f2d48f", "#9fc7d6", "#e6a6a6", "#b8d
 
 def nome_padrao() -> str:
     n = len(list(PASTA_MODELOS.glob("*.json"))) if PASTA_MODELOS.exists() else 0
-    return f"Modelo {n + 1}"
+    return f"Cronograma {n + 1}"
 
 
 def salvar_modelo(resultado: dict, entradas: dict, demanda: dict, nome: str = "", catalogo: list | None = None) -> str:
@@ -791,17 +791,17 @@ def confirmar_exclusao(modelo: dict) -> None:
             excluir_modelo(modelo["id"])
             st.session_state["aviso"] = f"{modelo['nome']} excluído."
             st.rerun()
-    st.dialog("Excluir modelo?")(conteudo)()
+    st.dialog("Excluir cronograma?")(conteudo)()
 
 
 def lista_modelos(modelos: list) -> tuple:
     """Cartões dos modelos salvos; devolve (ação, modelo) do botão clicado."""
-    secao(3, "Seus modelos", f"{len(modelos)} salvo(s)" if modelos else "")
+    secao(3, "Seus cronogramas", f"{len(modelos)} salvo(s)" if modelos else "")
     acao = (None, None)
     with st.container(key="lista_modelos"):
         if not modelos:
-            st.markdown('<div class="vazio-lista">Nenhum modelo ainda. Escolha as hortaliças e clique em '
-                        '<b>GERAR MODELO</b>.</div>', unsafe_allow_html=True)
+            st.markdown('<div class="vazio-lista">Nenhum cronograma ainda. Escolha as hortaliças e clique em '
+                        '<b>GERAR CRONOGRAMA</b>.</div>', unsafe_allow_html=True)
         for m in modelos:
             res, ent = m["resultado"], m["entradas"]
             pct = res["metricas"].get("pct_demanda", 0)
@@ -1201,11 +1201,11 @@ def abrir_modelo(modelo: dict) -> None:
     def conteudo():
         data = dt.datetime.fromisoformat(modelo["criado_em"]).strftime("%d/%m/%Y às %H:%M")
         c_nome, c_bt = st.columns([4, 1], vertical_alignment="bottom")
-        novo_nome = c_nome.text_input("Nome do modelo", modelo["nome"], max_chars=60, key=f"nome_{modelo['id']}")
+        novo_nome = c_nome.text_input("Nome do cronograma", modelo["nome"], max_chars=60, key=f"nome_{modelo['id']}")
         if c_bt.button("Renomear", use_container_width=True, key=f"renomear_{modelo['id']}",
                        disabled=not novo_nome.strip() or novo_nome.strip() == modelo["nome"]):
             renomear_modelo(modelo["id"], novo_nome)
-            st.session_state["aviso"] = f"Modelo renomeado para “{novo_nome.strip()}”."
+            st.session_state["aviso"] = f"Cronograma renomeado para “{novo_nome.strip()}”."
             st.rerun()
         st.markdown(f'<span class="ficha-familia">{res["mensagem"]}</span>'
                     f'<div class="mod-info">Gerado em {data} · resolvido em {fmt_tempo(m.get("tempo_s", 0))}</div>',
@@ -1548,7 +1548,7 @@ def html_entradas_comparacao(modelos: list) -> str:
         corpo.append(f'<tr class="{"cmp-difere" if difere else ""}"><td>{rotulo}</td>'
                      + "".join(f'<td class="n">{v}</td>' for v in vals) + "</tr>")
     return (f'<table class="th">{cab}{"".join(corpo)}</table>'
-            '<div class="hc-leg">Linhas destacadas = entradas que mudam entre os modelos.</div>')
+            '<div class="hc-leg">Linhas destacadas = entradas que mudam entre os cronogramas.</div>')
 
 
 def html_demanda_comparacao(modelos: list) -> str:
@@ -1559,7 +1559,7 @@ def html_demanda_comparacao(modelos: list) -> str:
     for p in produtos:
         vals = [m["demanda"].get(p) for m in modelos]
         difere = len({round(v, 4) if v is not None else None for v in vals}) > 1
-        celulas = "".join(f'<td class="n">{br(v, 2)} kg/mês</td>' if v is not None else '<td class="n cmp-na">fora do modelo</td>'
+        celulas = "".join(f'<td class="n">{br(v, 2)} kg/mês</td>' if v is not None else '<td class="n cmp-na">fora do cronograma</td>'
                           for v in vals)
         corpo.append(f'<tr class="{"cmp-difere" if difere else ""}"><td>{p}</td>{celulas}</tr>')
     somas = [sum(m["demanda"].values()) for m in modelos]
@@ -1567,7 +1567,7 @@ def html_demanda_comparacao(modelos: list) -> str:
     difere = " cmp-difere" if len({round(v, 4) for v in somas}) > 1 else ""
     corpo.append(f'<tr class="th-total{difere}"><td><b>Total</b></td>{totais}</tr>')
     return (f'<table class="th">{cab}{"".join(corpo)}</table>'
-            '<div class="hc-leg">Linhas destacadas = hortaliças com demanda diferente entre os modelos '
+            '<div class="hc-leg">Linhas destacadas = hortaliças com demanda diferente entre os cronogramas '
             '(ou que ficaram fora de algum deles).</div>')
 
 
@@ -1582,7 +1582,7 @@ def html_hortalicas_comparacao(modelos: list) -> str:
         celulas = []
         for d in por_modelo:
             if p not in d:
-                celulas.append('<td class="cmp-na">fora do modelo</td>')
+                celulas.append('<td class="cmp-na">fora do cronograma</td>')
                 continue
             v = float(d[p])
             celulas.append(f'<td><div class="th-pct"><div class="th-trilho"><div style="width:{min(v, 100)}%;'
@@ -1595,11 +1595,11 @@ def abrir_comparacao(modelos: list) -> None:
     def conteudo():
         rotulos = {m["id"]: f'{m["nome"]} · {dt.datetime.fromisoformat(m["criado_em"]).strftime("%d/%m %H:%M")}'
                    for m in modelos}
-        ids = st.multiselect("Modelos para comparar (de 2 a 4)", list(rotulos), default=[m["id"] for m in modelos[:2]],
+        ids = st.multiselect("Cronogramas para comparar (de 2 a 4)", list(rotulos), default=[m["id"] for m in modelos[:2]],
                              format_func=rotulos.get, max_selections=4, key="comparar_ids")
         escolhidos = [m for m in modelos if m["id"] in ids]
         if len(escolhidos) < 2:
-            st.info("Escolha pelo menos dois modelos.")
+            st.info("Escolha pelo menos dois cronogramas.")
             return
         ind, mensal, hort, entr = st.tabs(["Indicadores", "Análise gráfica", "Hortaliças", "Entradas"])
         with ind:
@@ -1624,13 +1624,13 @@ def abrir_comparacao(modelos: list) -> None:
             if metrica == "consumo":
                 nota = ("Demanda atendida em % da demanda do mês: em kg conta só a quantidade; em R$ cada "
                         "hortaliça pesa pelo seu preço (é o que o modelo otimiza). Linhas pontilhadas = média mensal "
-                        "de cada modelo.")
+                        "de cada cronograma.")
             elif metrica == "aproveitamento":
                 nota = ("Aproveitamento = demanda atendida ÷ colhido no mês. Meses sem colheita ficam sem ponto. "
-                        "Linhas pontilhadas = aproveitamento do ano inteiro de cada modelo.")
+                        "Linhas pontilhadas = aproveitamento do ano inteiro de cada cronograma.")
             else:
                 nota = ("Passe o mouse sobre os pontos para ver os valores; o total do ano está na legenda. "
-                        "Linhas pontilhadas = média mensal de cada modelo.")
+                        "Linhas pontilhadas = média mensal de cada cronograma.")
             st.markdown(html_linhas_modelos(escolhidos, metrica, unidade) + f'<div class="hc-leg">{nota}</div>',
                         unsafe_allow_html=True)
         with hort:
@@ -1651,9 +1651,9 @@ def abrir_comparacao(modelos: list) -> None:
             ausentes = [m["nome"] for m, sr in com_dado if sr is None]
             if presentes:
                 nota = (f"{tipos[tipo]} de {produto} em cada mês. Linhas pontilhadas = demanda de {produto} em cada "
-                        f"modelo (o modelo não guarda estoque: o que passa da demanda num mês vira excedente).")
+                        f"cronograma (o modelo não guarda estoque: o que passa da demanda num mês vira excedente).")
                 if ausentes:
-                    nota += f" {produto} está fora do modelo em: {', '.join(ausentes)}."
+                    nota += f" {produto} está fora do cronograma em: {', '.join(ausentes)}."
                 cores = [CORES_MODELOS[i % len(CORES_MODELOS)] for i, (_, sr) in enumerate(com_dado) if sr is not None]
                 st.markdown(html_linhas_modelos([m for m, _ in presentes], unidade=unidade_h,
                                                 series=[sr for _, sr in presentes], cores=cores,
@@ -1664,11 +1664,11 @@ def abrir_comparacao(modelos: list) -> None:
             st.markdown('<div class="ficha-rotulo">% da demanda por hortaliça</div>'
                         + html_hortalicas_comparacao(escolhidos), unsafe_allow_html=True)
         with entr:
-            st.markdown('<div class="ficha-rotulo">Entradas de cada modelo</div>'
+            st.markdown('<div class="ficha-rotulo">Entradas de cada cronograma</div>'
                         + html_entradas_comparacao(escolhidos)
-                        + '<div class="ficha-rotulo">Demanda de cada modelo</div>'
+                        + '<div class="ficha-rotulo">Demanda de cada cronograma</div>'
                         + html_demanda_comparacao(escolhidos), unsafe_allow_html=True)
-    st.dialog("Comparar modelos", width="large")(conteudo)()
+    st.dialog("Comparar cronogramas", width="large")(conteudo)()
 
 
 def main() -> None:
@@ -1701,10 +1701,10 @@ def main() -> None:
         st.session_state["nome_modelo"] = ""
     with st.container(key="linha_gerar"):
         _, c_nome, c_bt, _ = st.columns([0.7, 1.6, 1, 0.7], vertical_alignment="bottom")
-        nome = c_nome.text_input("Nome do modelo", key="nome_modelo", max_chars=60,
+        nome = c_nome.text_input("Nome do cronograma", key="nome_modelo", max_chars=60,
                                  placeholder=f"{nome_padrao()} (deixe vazio para usar este)")
         with c_bt.container(key="botao_gerar"):
-            clicou = st.button("GERAR MODELO", use_container_width=True, disabled=not demanda)
+            clicou = st.button("GERAR CRONOGRAMA", use_container_width=True, disabled=not demanda)
     abrir = None
     if clicou:
         with st.spinner(f"Otimizando (até {fmt_tempo(entradas['tempo_limite'])})..."):
@@ -1720,9 +1720,9 @@ def main() -> None:
     acao, escolhido = lista_modelos(modelos)
     _, c_cmp, _ = st.columns([1.5, 1, 1.5])
     with c_cmp.container(key="botao_comparar"):
-        comparar = st.button("COMPARAR MODELOS", use_container_width=True,
+        comparar = st.button("COMPARAR CRONOGRAMAS", use_container_width=True,
                              disabled=len(modelos) < 2,
-                             help=None if len(modelos) >= 2 else "Gere pelo menos dois modelos para comparar")
+                             help=None if len(modelos) >= 2 else "Gere pelo menos dois cronogramas para comparar")
     if acao == "excluir":
         confirmar_exclusao(escolhido)
     elif acao == "ver":
